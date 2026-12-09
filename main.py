@@ -8,25 +8,17 @@ with open("phonebook_raw.csv", encoding="utf-8") as f:
   contacts_list = list(rows)
 pprint(contacts_list)
 
-
-def replace(number):
-  phone_pattern = r"(\+7|8)\s*\(?(\d{3})\)?\s*-?(\d{3})-?(\d{2})-?(\d{2})"
-  replacement_pattern = r"+7(\2)\3-\4-\5"
-  if "доб" in number:
-    phone_pattern = r"(\+7|8)\s*\(?(\d{3})\)\s*-?(\d{3})-?(\d{2})-?(\d{2})\s*\(?(доб\.)?\s*(\d{4})?\)?"
-    replacement_pattern = r"+7(\2)\3-\4-\5 \6\7"
-  new_number = re.sub(phone_pattern, replacement_pattern, number)
-  return new_number
-
-
+phone_pattern = r"(\+7|8)\s*\(?(\d{3})\)?\s*-?(\d{3})-?(\d{2})-?(\d{2})\s*\(?(доб\.)?\s*(\d{4})?\)?"
+replacement_pattern = r"+7(\2)\3-\4-\5 \6\7"
 corrected_contacts = []
+
 for row in contacts_list:
   corrected_raw = []
   fio = " ".join(row[:3]).split()
   while len(fio) < 3:
     fio.append("")
-  phone = replace(row[5])
-  all_info = fio + row[3:5] + [phone] + [row[6]]
+  phone = re.sub(phone_pattern, replacement_pattern, row[5])
+  all_info = fio + row[3:5] + [phone.strip()] + [row[6]]
   corrected_contacts.append(all_info)
 
 united_contacts_dict = {}
